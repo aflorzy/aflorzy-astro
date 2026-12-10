@@ -1,0 +1,141 @@
+@use "sass:color";
+@use "colors";
+
+/* Article images that open in the lightbox */
+.post-content img.is-zoomable {
+  cursor: zoom-in;
+  border-radius: 4px;
+  transition: opacity 0.15s ease-in-out;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  &:focus-visible {
+    outline: 2px solid colors.$color-secondary;
+    outline-offset: 3px;
+  }
+}
+
+/* Stop the page behind from scrolling while the viewer is open */
+html:has(dialog.lightbox[open]) {
+  overflow: hidden;
+}
+
+.lightbox {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: colors.$color-light;
+
+  &::backdrop {
+    background-color: rgba(colors.$color-dark, 0.92);
+  }
+
+  &[open] {
+    animation: lightbox-fade-in 0.15s ease-out;
+  }
+}
+
+.lightbox-figure {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.lightbox-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5rem 1rem 0.5rem;
+  overflow: hidden;
+}
+
+.lightbox-image {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  cursor: zoom-out;
+}
+
+.lightbox.can-zoom .lightbox-image {
+  cursor: zoom-in;
+}
+
+/* Actual size: scroll around the full-resolution image */
+.lightbox.is-actual-size {
+  .lightbox-stage {
+    display: block;
+    overflow: auto;
+  }
+
+  .lightbox-image {
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    cursor: zoom-out;
+  }
+}
+
+.lightbox-caption {
+  padding: 0.5rem 1rem 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: color.mix(colors.$color-light, colors.$color-dark, 80%);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid colors.$color-primary;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  color: colors.$color-light;
+  background-color: rgba(colors.$color-dark, 0.7);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: colors.$color-dark;
+    background-color: colors.$color-secondary;
+  }
+}
+
+@keyframes lightbox-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox[open] {
+    animation: none;
+  }
+
+  .post-content img.is-zoomable {
+    transition: none;
+  }
+}

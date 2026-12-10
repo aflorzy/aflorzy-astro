@@ -45,6 +45,7 @@ words:
   - Klipper
   - Kuma
   - letsencrypt
+  - lightbox
   - Macbook
   - MOBO
   - newgrp
@@ -79,6 +80,7 @@ words:
   - parkervcp
   - whatismyip
   - hairpinning
+  - zoomable
 ignoreRegExpList:
   - /```[\s\S]*?```/
 files:

@@ -1,5 +1,6 @@
 ---
 import type { MarkdownHeading } from "astro";
+import Lightbox from "./Lightbox.astro";
 import TableOfContents from "./TableOfContents.astro";
 
 interface Props {
@@ -26,6 +27,8 @@ const showToc = tocHeadings.filter((h) => h.depth === 2).length >= 3;
     )
   }
 </div>
+
+<Lightbox />
 
 <script>
   // Heading anchors are added at build time by rehype-heading-anchors.
