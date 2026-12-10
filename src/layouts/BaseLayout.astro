@@ -3,13 +3,32 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import "../styles/global.scss";
 
-const { pageTitle, pageDescription, ogImageUrl, ogType } = Astro.props;
+const {
+  pageTitle,
+  pageDescription,
+  ogImageUrl,
+  ogType,
+  publishedTime,
+  modifiedTime,
+  noindex = false,
+} = Astro.props;
+
+const siteName = "Andrew Flores";
 
 // Derive a stable origin even if Astro.site is not configured
 const origin = Astro.site ?? Astro.url.origin;
-const canonical = new URL(Astro.url.pathname, origin);
+// One canonical per page: "/blog/" and "/blog" both point at "/blog"
+const canonicalPath =
+  Astro.url.pathname === "/" ? "/" : Astro.url.pathname.replace(/\/+$/, "");
+const canonical = new URL(canonicalPath, origin);
 const resolvedOgType = ogType ?? "website";
 const resolvedOgImage = new URL(ogImageUrl ?? "/images/favicon.png", origin);
+const documentTitle =
+  pageTitle === siteName ? pageTitle : `${pageTitle} | ${siteName}`;
+const toIso = (date?: Date | string) =>
+  date ? new Date(date).toISOString() : undefined;
+const publishedIso = toIso(publishedTime);
+const modifiedIso = toIso(modifiedTime);
 ---
 
 <html lang="en">
@@ -26,8 +45,9 @@ const resolvedOgImage = new URL(ogImageUrl ?? "/images/favicon.png", origin);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
 
-    <title>{pageTitle}</title>
+    <title>{documentTitle}</title>
     <meta name="description" content={pageDescription} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
 
     <!-- Facebook Meta Tags -->
     <meta property="og:url" content={canonical} />
@@ -35,6 +55,18 @@ const resolvedOgImage = new URL(ogImageUrl ?? "/images/favicon.png", origin);
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
     <meta property="og:image" content={resolvedOgImage} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="en_US" />
+    {
+      publishedIso && (
+        <meta property="article:published_time" content={publishedIso} />
+      )
+    }
+    {
+      modifiedIso && (
+        <meta property="article:modified_time" content={modifiedIso} />
+      )
+    }
 
     <!-- Twitter Meta Tags -->
     <meta name="twitter:card" content="summary_large_image" />

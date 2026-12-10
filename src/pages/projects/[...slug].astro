@@ -13,9 +13,9 @@ if (slug === undefined) {
 // 2. Query for the entry directly using the request slug
 const entry = await getEntry("project", slug);
 
-// 3. Redirect if the entry does not exist
+// 3. Respond with a real 404 (not a redirect) if the entry does not exist
 if (entry === undefined) {
-  return Astro.redirect("/404");
+  return new Response(null, { status: 404, statusText: "Not Found" });
 }
 
 // 4. (Optional) Render the entry to HTML in the template

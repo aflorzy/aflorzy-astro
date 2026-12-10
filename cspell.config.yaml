@@ -81,6 +81,11 @@ words:
   - whatismyip
   - hairpinning
   - zoomable
+  - astrojs
+  - lastmod
+  - apos
+  - urlset
+  - sitemapindex
 ignoreRegExpList:
   - /```[\s\S]*?```/
 files:
