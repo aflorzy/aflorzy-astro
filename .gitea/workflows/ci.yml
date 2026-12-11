@@ -51,3 +51,19 @@ jobs:
             ${{ vars.REGISTRY_URL }}/${{ github.repository }}:${{ steps.vars.outputs.sha_short }}.${{ github.run_number }}
           cache-from: type=registry,ref=${{ vars.REGISTRY_URL }}/${{ github.repository }}:latest
           cache-to: type=inline
+
+  # Signed webhook to app-deployments/apps/aflorzy-astro (port 5008), which
+  # pulls :latest, restarts the container and posts the result to Discord
+  deploy_prd:
+    needs: build_and_push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          BODY="{}"
+          SIGNATURE=$(echo -n "$BODY" | openssl dgst -sha256 -hmac "${{ secrets.WEBHOOK_SECRET }}" | sed 's/^.* //')
+          curl --fail-with-body -sS -X POST \
+            -H "Content-Type: application/json" \
+            -H "X-Gitea-Signature: $SIGNATURE" \
+            -d "$BODY" \
+            "${{ secrets.DEPLOY_SERVER_URL }}/webhook/prd"
