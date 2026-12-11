@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const pageTitle = "Page Not Found";
+const pageDescription = "The page you were looking for doesn't exist.";
+---
+
+<BaseLayout pageTitle={pageTitle} pageDescription={pageDescription} noindex>
+  <main>
+    <p>
+      That page doesn't exist. It may have been moved, or the link might have a
+      typo.
+    </p>
+
+    <div class="centered">
+      <a class="btn-link" href="/blog">Browse all posts</a>
+    </div>
+  </main>
+</BaseLayout>

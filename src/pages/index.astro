@@ -4,9 +4,39 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 const pageTitle = "Andrew Flores";
 const pageDescription =
   "Hello! I'm a Software Engineer currently residing in Duluth, Minnesota. I write Angular applications by day and build upon my Homelab by night.";
+
+const origin = (Astro.site ?? Astro.url.origin).toString();
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${origin}#website`,
+      name: pageTitle,
+      url: origin,
+      description: pageDescription,
+      inLanguage: "en-US",
+      publisher: { "@id": `${origin}#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${origin}#person`,
+      name: pageTitle,
+      url: origin,
+      jobTitle: "Software Engineer",
+      sameAs: [
+        "https://www.linkedin.com/in/andrewtflores",
+        "https://github.com/aflorzy",
+      ],
+    },
+  ],
+};
 ---
 
 <BaseLayout pageTitle={pageTitle} pageDescription={pageDescription}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
   <main>
     <p>
       Hello! I'm a Software Engineer currently residing in Duluth, Minnesota. I

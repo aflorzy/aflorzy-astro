@@ -18,6 +18,7 @@ type ProjectFM = {
   contributors: string[];
   attributes?: string[];
   image?: { url: string; alt: string } | undefined;
+  draft?: boolean;
 };
 
 const fm = frontmatter as ProjectFM;
@@ -28,7 +29,10 @@ const ogImageUrl = fm.image?.url;
 
 // Canonical URL
 const origin = Astro.site ?? Astro.url.origin;
-const canonical = new URL(Astro.url.pathname, origin).toString();
+const canonical = new URL(
+  Astro.url.pathname.replace(/\/+$/, ""),
+  origin
+).toString();
 
 // JSON-LD for a Project page using schema.org CreativeWork
 const jsonLd = {
@@ -40,7 +44,7 @@ const jsonLd = {
   author: fm.authors?.map((name) => ({ "@type": "Person", name })) ?? [],
   contributor:
     fm.contributors?.map((name) => ({ "@type": "Person", name })) ?? [],
-  image: ogImageUrl ? [ogImageUrl] : undefined,
+  image: ogImageUrl ? [new URL(ogImageUrl, origin).toString()] : undefined,
 };
 ---
 
@@ -48,7 +52,8 @@ const jsonLd = {
   pageTitle={fm.title}
   pageDescription={fm.description}
   ogType={ogType}
-  ogImageUrl={ogImageUrl}>
+  ogImageUrl={ogImageUrl}
+  noindex={fm.draft}>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </Fragment>

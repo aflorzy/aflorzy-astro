@@ -13,6 +13,7 @@ type BlogFM = {
   authors?: string[];
   image?: { url?: string } | string;
   tags?: string[];
+  draft?: boolean;
 };
 
 const fm = frontmatter as BlogFM;
@@ -21,7 +22,11 @@ const ogImageUrl = typeof fm.image === "string" ? fm.image : fm.image?.url;
 
 // JSON-LD (schema.org) for blog posts
 const origin = Astro.site ?? Astro.url.origin;
-const canonical = new URL(Astro.url.pathname, origin).toString();
+const canonical = new URL(
+  Astro.url.pathname.replace(/\/+$/, ""),
+  origin
+).toString();
+const authorUrl = new URL("/", origin).toString();
 const authors: string[] = (fm.authors ?? []) as string[];
 const datePublishedIso = fm.pubDate
   ? new Date(fm.pubDate).toISOString()
@@ -38,8 +43,12 @@ const jsonData = {
   url: canonical,
   datePublished: datePublishedIso,
   dateModified: dateModifiedIso,
-  author: authors.map((name) => ({ "@type": "Person", name })),
-  image: ogImageUrl ? [ogImageUrl] : undefined,
+  mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+  inLanguage: "en-US",
+  keywords: fm.tags?.join(", "),
+  author: authors.map((name) => ({ "@type": "Person", name, url: authorUrl })),
+  publisher: { "@type": "Person", name: "Andrew Flores", url: authorUrl },
+  image: ogImageUrl ? [new URL(ogImageUrl, origin).toString()] : undefined,
 };
 ---
 
@@ -47,7 +56,10 @@ const jsonData = {
   pageTitle={fm.title}
   pageDescription={fm.description}
   ogType={ogType}
-  ogImageUrl={ogImageUrl}>
+  ogImageUrl={ogImageUrl}
+  publishedTime={fm.pubDate}
+  modifiedTime={fm.lastModified}
+  noindex={fm.draft}>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(jsonData)} />
   </Fragment>
